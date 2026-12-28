@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>نظام عداد السيارات وتنبيه الزيت</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            color: #1c1e21;
+        }
+        .container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 660px;
+            border-radius: 16px;
+            padding: 25px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-top: 10px;
+        }
+        h2, h3 {
+            text-align: center;
+            color: #075e54;
+            margin-top: 0;
+        }
+        h2 { margin-bottom: 16px; font-size: 22px; }
+        h3 { margin-bottom: 12px; font-size: 16px; }
+        .form-group {
+            margin-bottom: 13px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 13.5px;
+            color: #333;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1.5px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+            background-color: #fafafa;
+        }
+        input:focus {
+            border-color: #25d366;
+            background-color: #fff;
+        }
+        input[readonly], input:disabled {
+            background-color: #eef2f1;
+            color: #333;
+            cursor: not-allowed;
+        }
+        .btn-whatsapp {
+            width: 100%;
+            background-color: #25d366;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.28);
+        }
+        .btn-primary {
+            width: 100%;
+            background-color: #075e54;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-secondary {
+            background: none;
+            border: 1px solid #075e54;
+            color: #075e54;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            cursor: pointer;
+        }
+        .btn-row-alert {
+            background-color: #d35400;
+            color: #fff;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 7px;
+            font-size: 11.5px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-row-sent {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #81c784;
+            padding: 6px 9px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-alert-wa {
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+            text-decoration: none;
+            background-color: #d35400;
+            color: #fff;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .manager-link {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .hidden { display: none !important; }
+        .badge {
+            display: block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+        .driver-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f4f8f7;
+            border: 1px solid #d5e5e0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            font-size: 13.5px;
+        }
+        .box-card {
+            background: #f8faf9;
+            border: 1px solid #dce6e2;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 18px;
+        }
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 8px;
+            font-size: 12.5px;
+        }
+        .status-pill {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 4px;
+        }
+        .status-active { background: #e8f5e9; color: #2e7d32; }
+        .status-disabled { background: #fdecea; color: #c0392b; }
+        .alert-banner {
+            background: #fff4e5;
+            border: 1px solid #f39c12;
+            color: #8a4b08;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 14px;
+            font-size: 14px;
+        }
+        .table-container {
+            overflow-x: auto;
+            margin-top: 12px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: right;
+        }
+        th, td {
+            padding: 9px 7px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+        th {
+            background-color: #075e54;
+            color: white;
+            white-space: nowrap;
+        }
+        .sent-time {
+            display: block;
+            font-size: 10px;
+            color: #555;
+            margin-top: 3px;
+        }
+        .admin-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 14px;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 1. صفحة تسجيل دخول السائق -->
+    <div id="driver-login-view">
+        <h2>🔑 تسجيل دخول السائق</h2>
+        <div class="badge">المدير الثابت: 0997722433 — الحسابات تُنشأ من قبل المدير</div>
+
+        <div class="form-group">
+            <label for="loginDriverPhone">رقم هاتف السائق (اسم الدخول):</label>
+            <input type="text" id="loginDriverPhone" placeholder="مثال: 0991234567" autocomplete="username">
+        </div>
+
+        <div class="form-group">
+            <label for="loginDriverPass">كلمة مرور السائق:</label>
+            <input type="password" id="loginDriverPass" placeholder="أدخل كلمة المرور" autocomplete="current-password">
+        </div>
+
+        <button class="btn-primary" onclick="loginDriver()">دخول السائق</button>
+
+        <div class="manager-link">
+            <button class="btn-secondary" onclick="showAdminLogin()">🔒 دخول صفحة المدير</button>
+        </div>
+    </div>
+
+    <!-- 2. واجهة تسجيل العداد للسائق (كل البيانات مقفلة ما عدا العداد) -->
+    <div id="driver-view" class="hidden">
+        <h2>🚗 تسجيل عداد السيارة</h2>
+        <div class="badge">المدير الثابت: 0997722433 (لا يمكن تغييره)</div>
+
+        <div class="driver-bar">
+            <div>
+                الحساب مقفل — السائق: <strong id="activeDriverName">-</strong>
+            </div>
+            <button class="btn-secondary" onclick="logoutDriver()">تسجيل خروج</button>
+        </div>
+
+        <div class="form-group">
+            <label for="lockedDriverName">اسم السائق (مقفل):</label>
+            <input type="text" id="lockedDriverName" readonly disabled>
+        </div>
+
+        <div class="form-group">
+            <label for="lockedDriverPhone">رقم السائق (مقفل):</label>
+            <input type="text" id="lockedDriverPhone" readonly disabled>
+        </div>
+
+        <div class="form-group">
+            <label for="carNumber">رقم / اسم السيارة (مقفل):</label>
+            <input type="text" id="carNumber" readonly disabled>
+        </div>
+
+        <div class="form-group">
+            <label for="odometer">قراءة العداد الحالية (كم):</label>
+            <input type="number" id="odometer" placeholder="أدخل رقم العداد فقط" inputmode="numeric">
+        </div>
+
+        <button class="btn-whatsapp" onclick="submitOdometer()">
+            إرسال العداد للمدير عبر واتساب 📲
+        </button>
+
+        <div id="oilAlertBox" class="alert-banner hidden"></div>
+
+        <div class="manager-link">
+            <button class="btn-secondary" onclick="showAdminLogin()">🔒 دخول صفحة المدير</button>
+        </div>
+    </div>
+
+    <!-- 3. صفحة تسجيل دخول المدير -->
+    <div id="admin-login-view" class="hidden">
+        <h2>🔐 دخول المدير</h2>
+        <div class="form-group">
+            <label for="adminPhoneInput">رقم المدير الثابت:</label>
+            <input type="text" id="adminPhoneInput" value="0997722433" readonly disabled>
+        </div>
+        <div class="form-group">
+            <label for="adminPin">كلمة السر:</label>
+            <input type="password" id="adminPin" placeholder="****" inputmode="numeric" style="text-align:center; font-size:22px; letter-spacing:5px;">
+        </div>
+        <button class="btn-primary" onclick="verifyAdmin()">دخول لوحة المدير</button>
+        <div class="manager-link">
+            <button class="btn-secondary" onclick="routeInitialView()">العودة لدخول السائق</button>
+        </div>
+    </div>
+
+    <!-- 4. لوحة تحكم وسجلات المدير -->
+    <div id="admin-view" class="hidden">
+        <h2>📋 لوحة المدير</h2>
+        <div class="badge">المدير الثابت: 0997722433</div>
+
+        <!-- إدارة حسابات السائقين -->
+        <div class="box-card">
+            <h3>👤 إنشاء وإدارة حسابات السائقين</h3>
+            <div class="form-group">
+                <label for="newDriverName">اسم السائق:</label>
+                <input type="text" id="newDriverName" placeholder="مثال: محمود الأحمد">
+            </div>
+            <div class="form-group">
+                <label for="newDriverPhone">رقم واتساب السائق (اسم الدخول):</label>
+                <input type="tel" id="newDriverPhone" placeholder="مثال: 0991234567" inputmode="tel">
+            </div>
+            <div class="form-group">
+                <label for="newDriverCar">السيارة المخصصة للسائق (مقفلة بعد الإنشاء):</label>
+                <input type="text" id="newDriverCar" placeholder="مثال: فان أبيض - 1234">
+            </div>
+            <div class="form-group">
+                <label for="newDriverPass">كلمة مرور السائق:</label>
+                <input type="text" id="newDriverPass" placeholder="مثال: 2026">
+            </div>
+            <button class="btn-primary" onclick="createDriverAccount()">إنشاء حساب سائق</button>
+            <div id="driversAccountsList"></div>
+        </div>
+
+        <!-- خانة تحديد عداد تغيير الزيت -->
+        <div class="box-card">
+            <h3>🛢️ عداد تغيير الزيت (تنبيه واتساب للمدير عند التجاوز)</h3>
+            <div class="form-group">
+                <label for="oilCarName">اسم / رقم السيارة:</label>
+                <input type="text" id="oilCarName" placeholder="مثال: فان أبيض - 1234">
+            </div>
+            <div class="form-group">
+                <label for="oilTargetKm">العداد المحدد لتغيير الزيت (كم):</label>
+                <input type="number" id="oilTargetKm" placeholder="مثال: 150000" inputmode="numeric">
+            </div>
+            <button class="btn-primary" onclick="saveOilLimit()">حفظ حد تغيير الزيت</button>
+            <div id="oilLimitsList"></div>
+        </div>
+
+        <p style="font-size: 13px; color: #666; text-align: center;">
+            مجموع السجلات المحفوظة: <strong id="totalRecords">0</strong>
+        </p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>السائق</th>
+                        <th>السيارة</th>
+                        <th>العداد</th>
+                        <th>المتبقي / التجاوز</th>
+                        <th>الزيت</th>
+                        <th>تنبيه المدير</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsTableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="admin-actions">
+            <button class="btn-secondary" onclick="routeInitialView()">خروج للرئيسية</button>
+            <button class="btn-danger" onclick="clearRecords()">مسح السجل</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // رقم المدير ثابت ولا يمكن تغييره من الواجهة
+    const MANAGER_PHONE_DISPLAY = "0997722433";
+    const MANAGER_PHONE_WA = "963997722433";
+    const ADMIN_PASSWORD = "1991";
+
+    const STORAGE_KEY = "car_odometer_logs_v3";
+    const OIL_LIMITS_KEY = "car_oil_limits_v1";
+    const DRIVERS_KEY = "car_drivers_accounts_v1";
+    const SESSION_DRIVER_KEY = "car_active_driver_session_v1";
+
+    function normalizePhone(phone) {
+        const digits = (phone || "").replace(/\D/g, "");
+        if (!digits) return "";
+        if (digits.startsWith("963")) return digits;
+        if (digits.startsWith("00963")) return digits.slice(2);
+        if (digits.startsWith("0")) return "963" + digits.slice(1);
+        return "963" + digits;
+    }
+
+    function normalizeCarKey(name) {
+        return (name || "").trim().toLowerCase();
+    }
+
+    function formatNowShort() {
+        const now = new Date();
+        return `${now.toLocaleDateString("ar-SY")} - ${now.toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" })}`;
+    }
+
+    function hideAllViews() {
+        ["driver-login-view", "driver-view", "admin-login-view", "admin-view"].forEach(id => {
+            document.getElementById(id).classList.add("hidden");
+        });
+    }
+
+    function getActiveDriver() {
+        const sessionPhone = sessionStorage.getItem(SESSION_DRIVER_KEY);
+        if (!sessionPhone) return null;
+        const drivers = JSON.parse(localStorage.getItem(DRIVERS_KEY) || "[]");
+        return drivers.find(d => d.phoneNormalized === sessionPhone && d.active !== false) || null;
+    }
+
+    function routeInitialView() {
+        hideAllViews();
+        const activeDriver = getActiveDriver();
+        if (activeDriver) {
+            openDriverView(activeDriver);
+        } else {
+            document.getElementById("driver-login-view").classList.remove("hidden");
+        }
+    }
+
+    function openDriverView(driver) {
+        hideAllViews();
+        document.getElementById("driver-view").classList.remove("hidden");
+        document.getElementById("activeDriverName").textContent = driver.name;
+        document.getElementById("lockedDriverName").value = driver.name;
+        document.getElementById("lockedDriverPhone").value = driver.phoneRaw;
+        document.getElementById("carNumber").value = driver.defaultCar || "غير محدد";
+    }
+
+    function loginDriver() {
+        const phoneInput = document.getElementById("loginDriverPhone").value.trim();
+        const passInput = document.getElementById("loginDriverPass").value;
+        const normalized = normalizePhone(phoneInput);
+
+        if (!normalized || !passInput) {
+            return alert("يرجى إدخال رقم السائق وكلمة المرور.");
+        }
+
+        const drivers = JSON.parse(localStorage.getItem(DRIVERS_KEY) || "[]");
+        const driver = drivers.find(d => d.phoneNormalized === normalized && d.password === passInput);
+
+        if (!driver) {
+            return alert("بيانات الدخول غير صحيحة أو الحساب غير موجود.");
+        }
+        if (driver.active === false) {
+            return alert("هذا الحساب معطّل من قبل المدير.");
+        }
+
+        sessionStorage.setItem(SESSION_DRIVER_KEY, driver.phoneNormalized);
+        document.getElementById("loginDriverPass").value = "";
+        openDriverView(driver);
+    }
+
+    function logoutDriver() {
+        sessionStorage.removeItem(SESSION_DRIVER_KEY);
+        document.getElementById("odometer").value = "";
+        document.getElementById("oilAlertBox").classList.add("hidden");
+        routeInitialView();
+    }
+
+    function showAdminLogin() {
+        hideAllViews();
+        document.getElementById("admin-login-view").classList.remove("hidden");
+        document.getElementById("adminPhoneInput").value = MANAGER_PHONE_DISPLAY;
+        document.getElementById("adminPin").value = "";
+        document.getElementById("adminPin").focus();
+    }
+
+    function verifyAdmin() {
+        const phoneVal = normalizePhone(document.getElementById("adminPhoneInput").value);
+        const pin = document.getElementById("adminPin").value.trim();
+        if (phoneVal === MANAGER_PHONE_WA && pin === ADMIN_PASSWORD) {
+            hideAllViews();
+            document.getElementById("admin-view").classList.remove("hidden");
+            renderDriversAccounts();
+            renderOilLimits();
+            loadRecords();
+        } else {
+            alert("رقم المدير أو كلمة السر غير صحيحة!");
+        }
+    }
+
+    function createDriverAccount() {
+        const name = document.getElementById("newDriverName").value.trim();
+        const phoneRaw = document.getElementById("newDriverPhone").value.trim();
+        const defaultCar = document.getElementById("newDriverCar").value.trim();
+        const password = document.getElementById("newDriverPass").value.trim();
+        const phoneNormalized = normalizePhone(phoneRaw);
+
+        if (!name || !phoneNormalized || !defaultCar || !password) {
+            return alert("يرجى إدخال اسم السائق، رقم الواتساب، السيارة المخصصة، وكلمة المرور.");
+        }
+
+        const drivers = JSON.parse(localStorage.getItem(DRIVERS_KEY) || "[]");
+        if (drivers.some(d => d.phoneNormalized === phoneNormalized)) {
+            return alert("يوجد حساب مسجل مسبقاً بهذا الرقم.");
+        }
+
+        drivers.unshift({
+            id: Date.now(),
+            name,
+            phoneRaw,
+            phoneNormalized,
+            defaultCar,
+            password,
+            active: true
+        });
+
+        localStorage.setItem(DRIVERS_KEY, JSON.stringify(drivers));
+        document.getElementById("newDriverName").value = "";
+        document.getElementById("newDriverPhone").value = "";
+        document.getElementById("newDriverCar").value = "";
+        document.getElementById("newDriverPass").value = "";
+        renderDriversAccounts();
+        alert("تم إنشاء حساب السائق (بياناته مقفلة ولا يمكنه تعديلها).");
+    }
+
+    function toggleDriverStatus(driverId) {
+        const drivers = JSON.parse(localStorage.getItem(DRIVERS_KEY) || "[]");
+        const idx = drivers.findIndex(d => d.id === driverId);
+        if (idx === -1) return;
+        drivers[idx].active = drivers[idx].active === false ? true : false;
+        localStorage.setItem(DRIVERS_KEY, JSON.stringify(drivers));
+        renderDriversAccounts();
+    }
+
+    function deleteDriverAccount(driverId) {
+        if (!confirm("هل أنت متأكد من حذف حساب هذا السائق؟")) return;
+        const drivers = JSON.parse(localStorage.getItem(DRIVERS_KEY) || "[]").filter(d => d.id !== driverId);
+        localStorage.setItem(DRIVERS_KEY, JSON.stringify(drivers));
+        renderDriversAccounts();
+    }
+
+    function renderDriversAccounts() {
+        const drivers = JSON.parse(localStorage.getItem(DRIVERS_KEY) || "[]");
+        const container = document.getElementById("driversAccountsList");
+
+        if (drivers.length === 0) {
+            container.innerHTML = `<p style="font-size:12px; color:#777; margin-top:8px;">لم يتم إنشاء حسابات سائقين بعد.</p>`;
+            return;
+        }
+
+        container.innerHTML = drivers.map(d => {
+            const isActive = d.active !== false;
+            return `
+                <div class="list-item">
+                    <div>
+                        <strong>${d.name}</strong>
+                        <span class="status-pill ${isActive ? "status-active" : "status-disabled"}">${isActive ? "نشط" : "معطّل"}</span><br>
+                        <span>الجوال: ${d.phoneRaw} | كلمة المرور: <strong>${d.password}</strong></span><br>
+                        <span style="color:#555;">السيارة: ${d.defaultCar}</span>
+                    </div>
+                    <div style="display:flex; gap:5px; flex-shrink:0;">
+                        <button class="btn-secondary" onclick="toggleDriverStatus(${d.id})">${isActive ? "تعطيل" : "تفعيل"}</button>
+                        <button class="btn-danger" onclick="deleteDriverAccount(${d.id})">حذف</button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function getOilStatusInfo(oilLimitObj, odometer) {
+        if (!oilLimitObj || !oilLimitObj.targetKm) {
+            return {
+                hasLimit: false,
+                targetKm: null,
+                remainingKm: null,
+                exceededKm: 0,
+                isExceeded: false,
+                remainingText: "غير محدد",
+                statusText: "غير محدد"
+            };
+        }
+
+        const targetKm = Number(oilLimitObj.targetKm);
+        const diff = targetKm - odometer;
+
+        if (diff > 0) {
+            return {
+                hasLimit: true,
+                targetKm,
+                remainingKm: diff,
+                exceededKm: 0,
+                isExceeded: false,
+                remainingText: `باقي ${diff} كم`,
+                statusText: "ضمن الحد"
+            };
+        }
+
+        const exceededKm = Math.abs(diff);
+        return {
+            hasLimit: true,
+            targetKm,
+            remainingKm: 0,
+            exceededKm,
+            isExceeded: true,
+            remainingText: `متجاوز بـ ${exceededKm} كم`,
+            statusText: `تجاوز الحد (${targetKm} كم)`
+        };
+    }
+
+    function formatRecordRemainingText(record) {
+        if (record.oilRemainingText) return record.oilRemainingText;
+        if (record.oilTarget === null || record.oilTarget === undefined) return "غير محدد";
+
+        const targetKm = Number(record.oilTarget);
+        const odometer = Number(record.odometer);
+        if (!Number.isFinite(targetKm) || !Number.isFinite(odometer)) return "غير محدد";
+
+        const diff = targetKm - odometer;
+        if (diff > 0) return `باقي ${diff} كم`;
+        return `متجاوز بـ ${Math.abs(diff)} كم`;
+    }
+
+    function buildManagerOilAlertMessage(record) {
+        return (
+            `⚠️ *تنبيه عاجل: تجاوز عداد تغيير الزيت* 🛢️\n` +
+            `------------------\n` +
+            `👤 *السائق:* ${record.driver}\n` +
+            `📱 *رقم السائق:* ${record.driverPhone}\n` +
+            `🚐 *السيارة:* ${record.car}\n` +
+            `📟 *العداد الحالي:* ${record.odometer} كم\n` +
+            `🎯 *العداد المحدد للزيت:* ${record.oilTarget} كم\n` +
+            `⏳ *المتبقي / التجاوز:* ${formatRecordRemainingText(record)}\n` +
+            `📅 *التاريخ:* ${record.date}`
+        );
+    }
+
+    function markRecordAlertSent(recordId) {
+        const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const idx = records.findIndex(r => r.id === recordId);
+        if (idx === -1) return;
+
+        records[idx].alertSent = true;
+        records[idx].alertSentAt = formatNowShort();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function sendOilAlertToManager(recordId, isResend = false) {
+        const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const record = records.find(r => r.id === recordId);
+        if (!record) return;
+
+        if (isResend && !confirm(`تم إرسال تنبيه المدير سابقاً (${record.alertSentAt || ""}). هل تريد إعادة إرساله الآن؟`)) {
+            return;
+        }
+
+        const url = `https://wa.me/${MANAGER_PHONE_WA}?text=${encodeURIComponent(buildManagerOilAlertMessage(record))}`;
+        markRecordAlertSent(recordId);
+        loadRecords();
+        window.open(url, "_blank");
+    }
+
+    function saveOilLimit() {
+        const carName = document.getElementById("oilCarName").value.trim();
+        const targetKm = Number(document.getElementById("oilTargetKm").value);
+
+        if (!carName || !targetKm || targetKm <= 0) {
+            return alert("يرجى إدخال اسم السيارة ورقم عداد صحيح لتغيير الزيت.");
+        }
+
+        const limits = JSON.parse(localStorage.getItem(OIL_LIMITS_KEY) || "{}");
+        limits[normalizeCarKey(carName)] = { carName, targetKm };
+        localStorage.setItem(OIL_LIMITS_KEY, JSON.stringify(limits));
+
+        document.getElementById("oilCarName").value = "";
+        document.getElementById("oilTargetKm").value = "";
+        renderOilLimits();
+        alert("تم حفظ عداد تغيير الزيت للسيارة.");
+    }
+
+    function deleteOilLimit(key) {
+        const limits = JSON.parse(localStorage.getItem(OIL_LIMITS_KEY) || "{}");
+        delete limits[key];
+        localStorage.setItem(OIL_LIMITS_KEY, JSON.stringify(limits));
+        renderOilLimits();
+    }
+
+    function renderOilLimits() {
+        const limits = JSON.parse(localStorage.getItem(OIL_LIMITS_KEY) || "{}");
+        const container = document.getElementById("oilLimitsList");
+        const entries = Object.entries(limits);
+
+        if (entries.length === 0) {
+            container.innerHTML = `<p style="font-size:12px; color:#777; margin-top:8px;">لم يتم تحديد عداد زيت لأي سيارة بعد.</p>`;
+            return;
+        }
+
+        container.innerHTML = entries.map(([key, item]) => `
+            <div class="list-item">
+                <div>
+                    <strong>${item.carName}</strong><br>
+                    <span>حد الزيت: <strong>${item.targetKm} كم</strong></span>
+                </div>
+                <button class="btn-danger" onclick="deleteOilLimit('${key.replace(/'/g, "\\'")}')">حذف</button>
+            </div>
+        `).join("");
+    }
+
+    function submitOdometer() {
+        const driver = getActiveDriver();
+        if (!driver) {
+            alert("يرجى تسجيل دخول السائق أولاً.");
+            return routeInitialView();
+        }
+
+        const carNumber = driver.defaultCar || "غير محدد";
+        const odometer = Number(document.getElementById("odometer").value);
+        if (!odometer || odometer <= 0) return alert("يرجى إدخال قراءة العداد!");
+
+        const limits = JSON.parse(localStorage.getItem(OIL_LIMITS_KEY) || "{}");
+        const oilLimitObj = limits[normalizeCarKey(carNumber)];
+        const oilInfo = getOilStatusInfo(oilLimitObj, odometer);
+
+        const fullDate = formatNowShort();
+        const recordId = Date.now();
+
+        const record = {
+            id: recordId,
+            date: fullDate,
+            driver: driver.name,
+            driverPhone: driver.phoneRaw,
+            driverPhoneNormalized: driver.phoneNormalized,
+            car: carNumber,
+            odometer,
+            oilExceeded: oilInfo.isExceeded,
+            oilTarget: oilInfo.targetKm,
+            oilRemainingText: oilInfo.remainingText,
+            alertSent: false,
+            alertSentAt: null
+        };
+
+        const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        records.unshift(record);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+
+        const fullManagerMessage =
+            `${oilInfo.isExceeded ? "⚠️ *تقرير عداد + تنبيه تغيير زيت*" : "🚗 *تقرير عداد سيارة جديد*"}\n` +
+            `------------------\n` +
+            `👤 *السائق:* ${driver.name}\n` +
+            `📱 *رقم السائق:* ${driver.phoneRaw}\n` +
+            `🚐 *السيارة:* ${carNumber}\n` +
+            `📟 *العداد الحالي:* ${odometer} كم\n` +
+            `🛢️ *عداد الزيت المحدد:* ${oilInfo.hasLimit ? `${oilInfo.targetKm} كم` : "غير محدد"}\n` +
+            `⏳ *المتبقي للتغيير:* ${oilInfo.remainingText}\n` +
+            `📌 *الحالة:* ${oilInfo.statusText}\n` +
+            `📅 *التاريخ والوقت:* ${fullDate}`;
+
+        window.open(`https://wa.me/${MANAGER_PHONE_WA}?text=${encodeURIComponent(fullManagerMessage)}`, "_blank");
+
+        const alertBox = document.getElementById("oilAlertBox");
+        if (oilInfo.isExceeded) {
+            markRecordAlertSent(recordId);
+            const managerAlertUrl = `https://wa.me/${MANAGER_PHONE_WA}?text=${encodeURIComponent(buildManagerOilAlertMessage(record))}`;
+            alertBox.innerHTML = `
+                ⚠️ <strong>تم اجتياز عداد تغيير الزيت!</strong><br>
+                الحد المحدد: <strong>${oilInfo.targetKm} كم</strong> — العداد الحالي: <strong>${odometer} كم</strong> (${oilInfo.remainingText}).<br>
+                تم تضمين التنبيه في رسالة المدير الثابتة (0997722433).
+                <a class="btn-alert-wa" href="${managerAlertUrl}" target="_blank" onclick="markRecordAlertSent(${recordId})">إعادة فتح تنبيه الزيت للمدير 📲</a>
+            `;
+            alertBox.classList.remove("hidden");
+        } else {
+            alertBox.classList.add("hidden");
+        }
+
+        document.getElementById("odometer").value = "";
+    }
+
+    function loadRecords() {
+        const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const tbody = document.getElementById("recordsTableBody");
+        document.getElementById("totalRecords").textContent = records.length;
+
+        if (records.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:18px; color:#999;">لا توجد سجلات</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = records.map(r => {
+            const remainingText = formatRecordRemainingText(r);
+            const remainingColor = r.oilExceeded ? "#c0392b" : (r.oilTarget ? "#075e54" : "#777");
+
+            let actionCell = `<span style="color:#aaa;">—</span>`;
+            if (r.oilExceeded) {
+                if (r.alertSent) {
+                    actionCell = `
+                        <button class="btn-row-sent" onclick="sendOilAlertToManager(${r.id}, true)" title="اضغط لإعادة الإرسال">تم الإرسال ✓</button>
+                        ${r.alertSentAt ? `<span class="sent-time">${r.alertSentAt}</span>` : ""}
+                    `;
+                } else {
+                    actionCell = `<button class="btn-row-alert" onclick="sendOilAlertToManager(${r.id}, false)">تنبيه المدير 📲</button>`;
+                }
+            }
+
+            return `
+                <tr>
+                    <td style="font-size:11px; color:#555;">${r.date}</td>
+                    <td><strong>${r.driver}</strong></td>
+                    <td>${r.car}</td>
+                    <td>${r.odometer}</td>
+                    <td style="color:${remainingColor}; font-weight:600; white-space:nowrap;">${remainingText}</td>
+                    <td style="color:${r.oilExceeded ? "#c0392b" : "#2e7d32"}; font-weight:bold;">
+                        ${r.oilExceeded ? "تجاوز ⚠️" : "سليم"}
+                    </td>
+                    <td>${actionCell}</td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    function clearRecords() {
+        if (confirm("هل أنت متأكد من مسح جميع سجلات العدادات؟")) {
+            localStorage.removeItem(STORAGE_KEY);
+            loadRecords();
+        }
+    }
+
+    routeInitialView();
+</script>
+
+</body>
+</html>
