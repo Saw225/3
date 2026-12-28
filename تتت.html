@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تسجيل عداد السيارات</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            color: #1c1e21;
+        }
+        .container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 16px;
+            padding: 25px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-top: 10px;
+        }
+        h2 {
+            text-align: center;
+            color: #075e54;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+        }
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1.5px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+            background-color: #fafafa;
+        }
+        input:focus {
+            border-color: #25d366;
+            background-color: #fff;
+        }
+        .btn-whatsapp {
+            width: 100%;
+            background-color: #25d366;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+        }
+        .btn-whatsapp:active {
+            transform: scale(0.98);
+        }
+        .manager-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        .btn-secondary {
+            background: none;
+            border: 1px solid #075e54;
+            color: #075e54;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .table-container {
+            overflow-x: auto;
+            margin-top: 15px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: right;
+        }
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #075e54;
+            color: white;
+            white-space: nowrap;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .badge {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+            width: 100%;
+        }
+        .admin-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- واجهة السائق -->
+    <div id="driver-view">
+        <h2>🚗 تسجيل عداد السيارة</h2>
+        <div class="badge">يتم الإرسال مباشرة إلى رقم المدير الثابت</div>
+
+        <div class="form-group">
+            <label for="driverName">اسم السائق:</label>
+            <input type="text" id="driverName" placeholder="مثال: أحمد علي">
+        </div>
+
+        <div class="form-group">
+            <label for="carNumber">رقم / اسم السيارة (اختياري):</label>
+            <input type="text" id="carNumber" placeholder="مثال: فان أبيض - 1234">
+        </div>
+
+        <div class="form-group">
+            <label for="odometer">قراءة العداد الحالية (كم):</label>
+            <input type="number" id="odometer" placeholder="مثال: 145200" inputmode="numeric">
+        </div>
+
+        <button class="btn-whatsapp" onclick="submitOdometer()">
+            إرسال العداد للمدير عبر واتساب 📲
+        </button>
+
+        <div class="manager-link">
+            <button class="btn-secondary" onclick="showLogin()">🔒 دخول صفحة المدير</button>
+        </div>
+    </div>
+
+    <!-- واجهة تسجيل دخول المدير -->
+    <div id="login-view" class="hidden">
+        <h2>🔐 التحقق من المدير</h2>
+        <div class="form-group">
+            <label for="adminPin">أدخل الرقم السري للمدير:</label>
+            <input type="password" id="adminPin" placeholder="****" inputmode="numeric" style="text-align: center; font-size: 22px; letter-spacing: 5px;">
+        </div>
+        <button class="btn-whatsapp" style="background-color: #075e54;" onclick="verifyAdmin()">دخول</button>
+        <div class="manager-link">
+            <button class="btn-secondary" onclick="backToDriver()">العودة لواجهة السائق</button>
+        </div>
+    </div>
+
+    <!-- لوحة تحكم وسجلات المدير -->
+    <div id="admin-view" class="hidden">
+        <h2>📋 سجل عدادات السيارات</h2>
+        <p style="font-size: 13px; color: #666; text-align: center; margin-top: -10px;">
+            مجموع السجلات المحفوظة: <strong id="totalRecords">0</strong>
+        </p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>التاريخ والوقت</th>
+                        <th>السائق</th>
+                        <th>السيارة</th>
+                        <th>العداد</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsTableBody">
+                    <!-- سيتم تعبئة البيانات هنا -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="admin-actions">
+            <button class="btn-secondary" onclick="backToDriver()">خروج للرئيسية</button>
+            <button class="btn-danger" style="margin-top: 0;" onclick="clearRecords()">مسح السجل</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ====== الإعدادات الثابتة ======
+    // رقم المدير الثابت (بدون أصفار في البداية مع رمز سوريا 963)
+    const MANAGER_PHONE = "963997722433"; 
+    
+    // كلمة السر الخاصة بالمدير (يمكنك تغييرها هنا)
+    const ADMIN_PASSWORD = "1234"; 
+    
+    // مفتاح التخزين المحلي
+    const STORAGE_KEY = "car_odometer_logs";
+
+    // دالة إرسال العداد وحفظه
+    function submitOdometer() {
+        const driverName = document.getElementById('driverName').value.trim();
+        const carNumber = document.getElementById('carNumber').value.trim() || "غير محدد";
+        const odometer = document.getElementById('odometer').value.trim();
+
+        if (!driverName) {
+            alert("يرجى إدخال اسم السائق!");
+            return;
+        }
+        if (!odometer) {
+            alert("يرجى إدخال قراءة العداد!");
+            return;
+        }
+
+        // الحصول على التاريخ والوقت الحالي
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('ar-SY');
+        const timeStr = now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
+        const fullDate = `${dateStr} - ${timeStr}`;
+
+        // إنشاء كائن السجل الجديد
+        const newRecord = {
+            id: Date.now(),
+            date: fullDate,
+            driver: driverName,
+            car: carNumber,
+            odometer: odometer
+        };
+
+        // حفظ السجل في الذاكرة المحلية (LocalStorage)
+        const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        records.unshift(newRecord); // إضافة الأحدث في البداية
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+
+        // تجهيز رسالة الواتساب
+        const message = 
+            `*تقرير عداد سيارة جديد* 🚗\n` +
+            `------------------\n` +
+            `👤 *السائق:* ${driverName}\n` +
+            `🚐 *السيارة:* ${carNumber}\n` +
+            `📟 *قراءة العداد:* ${odometer} كم\n` +
+            `📅 *التاريخ والوقت:* ${fullDate}`;
+
+        const whatsappUrl = `https://wa.me/${MANAGER_PHONE}?text=${encodeURIComponent(message)}`;
+
+        // تفريغ حقل العداد فقط بعد الإرسال (يبقى اسم السائق لتسهيل الاستخدام المتكرر)
+        document.getElementById('odometer').value = "";
+
+        // فتح واتساب
+        window.open(whatsappUrl, '_blank');
+    }
+
+    // إظهار شاشة دخول المدير
+    function showLogin() {
+        document.getElementById('driver-view').classList.add('hidden');
+        document.getElementById('admin-view').classList.add('hidden');
+        document.getElementById('login-view').classList.remove('hidden');
+        document.getElementById('adminPin').value = "";
+        document.getElementById('adminPin').focus();
+    }
+
+    // التحقق من كلمة سر المدير
+    function verifyAdmin() {
+        const enteredPin = document.getElementById('adminPin').value;
+        if (enteredPin === ADMIN_PASSWORD) {
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('admin-view').classList.remove('hidden');
+            loadRecords();
+        } else {
+            alert("الرقم السري غير صحيح!");
+            document.getElementById('adminPin').value = "";
+        }
+    }
+
+    // العودة لواجهة السائق
+    function backToDriver() {
+        document.getElementById('login-view').classList.add('hidden');
+        document.getElementById('admin-view').classList.add('hidden');
+        document.getElementById('driver-view').classList.remove('hidden');
+    }
+
+    // تحميل وعرض السجلات في جدول المدير
+    function loadRecords() {
+        const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const tbody = document.getElementById('recordsTableBody');
+        document.getElementById('totalRecords').textContent = records.length;
+        tbody.innerHTML = "";
+
+        if (records.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding: 20px; color:#999;">لا توجد سجلات محفوظة حالياً</td></tr>`;
+            return;
+        }
+
+        records.forEach(rec => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="font-size: 11px; color:#555;">${rec.date}</td>
+                <td><strong>${rec.driver}</strong></td>
+                <td>${rec.car}</td>
+                <td style="color:#075e54; font-weight:bold;">${rec.odometer}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // مسح جميع السجلات (خاص بالمدير)
+    function clearRecords() {
+        if (confirm("هل أنت متأكد من مسح جميع سجلات العدادات نهائياً؟")) {
+            localStorage.removeItem(STORAGE_KEY);
+            loadRecords();
+        }
+    }
+</script>
+
+</body>
+</html>
